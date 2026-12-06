@@ -108,17 +108,18 @@ public struct Organization:
     }
 }
 
-/// Where a place is: `geo` on a local business.
+/// Where a place is: `geo` on a local business. Degrees as written
+/// (`52.648054`), rendered in their shortest form.
 public struct GeoCoordinates:
     SchemaNode
 {
     public var types: [String] { ["GeoCoordinates"] }
-    public var latitude: Decimal
-    public var longitude: Decimal
+    public var latitude: Double
+    public var longitude: Double
 
     public init(
-        latitude: Decimal,
-        longitude: Decimal
+        latitude: Double,
+        longitude: Double
     ) {
         self.latitude = latitude
         self.longitude = longitude
@@ -126,8 +127,8 @@ public struct GeoCoordinates:
 
     public var properties: [(String, OrderedJSON?)] {
         [
-            ("latitude", .decimal(latitude)),
-            ("longitude", .decimal(longitude)),
+            ("latitude", .degrees(latitude)),
+            ("longitude", .degrees(longitude)),
         ]
     }
 }
@@ -664,5 +665,15 @@ public struct Article:
             ("datePublished", datePublished.map { .string($0) }),
             ("dateModified", dateModified.map { .string($0) }),
         ]
+    }
+}
+
+extension OrderedJSON {
+    /// A coordinate as its shortest description (`52.648054`, not the
+    /// binary expansion `Decimal(Double)` gives).
+    static func degrees(
+        _ value: Double
+    ) -> OrderedJSON {
+        Decimal(string: String(value)).map(OrderedJSON.decimal) ?? .decimal(Decimal(value))
     }
 }

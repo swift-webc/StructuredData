@@ -8,7 +8,7 @@ extension StructuredDataFlowSuite {
         title: "Objects keep their order, nil members drop, `<` can't end a script",
         tags: ["json"]
     ) {
-        let value = OrderedJSON.members([("b", .string("</script>")), ("a", .number(1)), ("c", nil), ("d", .decimal(Decimal(string: "4.5")!))])
+        let value = OrderedJSON.members([("b", .string("</script>")), ("a", .number(1)), ("c", nil), ("d", .decimal(Decimal(45) / 10))])
         try Expect.equal(value.rendered(pretty: false), #"{"b":"\u003c/script>","a":1,"d":4.5}"#, "json.compact")
         try Expect.equal(value.keys, ["b", "a", "d"], "json.keys")
         return []
@@ -33,7 +33,7 @@ extension StructuredDataFlowSuite {
             types: ["LocalBusiness"],
             name: "Example",
             url: "https://example.org/",
-            geo: GeoCoordinates(latitude: Decimal(string: "52.648054")!, longitude: Decimal(string: "4.786974")!),
+            geo: GeoCoordinates(latitude: 52.648054, longitude: 4.786974),
             openingHours: [OpeningHoursSpecification(days: DayOfWeek.allCases, opens: "09:00", closes: "21:00")],
             priceRange: "€450-€600"
         )
@@ -84,7 +84,7 @@ extension StructuredDataFlowSuite {
     ) {
         let graph = Graph([
             Organization(id: "https://example.org/#organization", name: "Ex \"ample\" <b>", url: "https://example.org/"),
-            Service(name: "Training", offers: [Offer(price: Decimal(string: "52.5")!, priceCurrency: "EUR")]),
+            Service(name: "Training", offers: [Offer(price: Decimal(525) / 10, priceCurrency: "EUR")]),
         ])
         let text = graph.rendered()
         let parsed = try OrderedJSON.parse(text)
