@@ -17,5 +17,6 @@ enum StructuredDataFlowSuite: TestFlowRegistry {
         graph,
         lists,
         richResults,
+        parsing,
     ]
 }

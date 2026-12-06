@@ -41,6 +41,12 @@ public struct RichResult:
         self.eligibility = eligibility
     }
 
+    /// Whether a local service business can get it at all (its
+    /// `eligibility` doesn't start with "not").
+    public var isEligible: Bool {
+        !eligibility.hasPrefix("not")
+    }
+
     /// What `node` lacks for this feature: missing required properties and
     /// unmet one-of groups (`.required`), missing recommended ones
     /// (`.recommended`).

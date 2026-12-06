@@ -61,4 +61,22 @@ extension StructuredDataFlowSuite {
         try Expect.true(RichResult.features(for: business).flatMap { $0.issues(business) }.contains { $0.property == "address" && $0.level == .required }, "rich.business-address")
         return []
     }
+
+    static let parsing = TestFlow(
+        "parse",
+        title: "Rendered JSON-LD parses back to the same value, in order",
+        tags: ["json"]
+    ) {
+        let graph = Graph([
+            Organization(id: "https://example.org/#organization", name: "Ex \"ample\" <b>", url: "https://example.org/"),
+            Service(name: "Training", offers: [Offer(price: Decimal(string: "52.5")!, priceCurrency: "EUR")]),
+        ])
+        let text = graph.rendered()
+        let parsed = try OrderedJSON.parse(text)
+        try Expect.equal(parsed.rendered(pretty: false), text, "parse.round-trip")
+        try Expect.equal(parsed.typedNodes.map(\.types), [["Organization"], ["Service"], ["Offer"]], "parse.typed-nodes")
+        try Expect.equal(try OrderedJSON.parse(#"{"a":"\u00e9\ud83d\ude00","b":[1,-2.5e1]}"#).rendered(pretty: false), #"{"a":"é😀","b":[1,-25]}"#, "parse.escapes")
+        try Expect.true((try? OrderedJSON.parse(#"{"a":1,}"#)) == nil, "parse.rejects-trailing-comma")
+        return []
+    }
 }
