@@ -28,6 +28,21 @@ extension StructuredDataFlowSuite {
         try Expect.true(rendered.hasPrefix(#"{"@context":"https://schema.org","@graph":[{"@type":["LocalBusiness","ProfessionalService"],"@id":"https://example.org/#organization","name":"Example","url":"https://example.org/"}"#), "graph.organization-first")
         try Expect.true(rendered.contains(#""worksFor":{"@id":"https://example.org/#organization"}"#), "graph.reference")
         try Expect.true(rendered.contains(#""price":450,"priceCurrency":"EUR""#), "graph.offer")
+
+        let business = Organization(
+            types: ["LocalBusiness"],
+            name: "Example",
+            url: "https://example.org/",
+            geo: GeoCoordinates(latitude: Decimal(string: "52.648054")!, longitude: Decimal(string: "4.786974")!),
+            openingHours: [OpeningHoursSpecification(days: DayOfWeek.allCases, opens: "09:00", closes: "21:00")],
+            priceRange: "€450-€600"
+        )
+        let local = business.json.rendered(pretty: false)
+        try Expect.true(local.contains(#""geo":{"@type":"GeoCoordinates","latitude":52.648054,"longitude":4.786974}"#), "graph.geo")
+        try Expect.true(local.contains(#""openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"09:00","closes":"21:00"}]"#), "graph.hours")
+        try Expect.true(local.contains(#""priceRange":"€450-€600""#), "graph.price-range")
+        let lacking = RichResult.features(for: business.json).flatMap { $0.issues(business.json) }.filter { $0.level == .recommended }.map(\.property)
+        try Expect.equal(lacking, ["telephone"], "graph.local-business-recommended")
         return []
     }
 

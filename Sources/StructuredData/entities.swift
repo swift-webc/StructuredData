@@ -28,6 +28,10 @@ public struct Organization:
     public var founders: [Reference]
     public var sameAs: [String]
     public var hasMap: String?
+    public var geo: GeoCoordinates?
+    public var openingHours: [OpeningHoursSpecification]
+    /// A price indication under 100 characters (`€450-€600`).
+    public var priceRange: String?
     public var offerCatalog: OfferCatalog?
 
     public init(
@@ -49,6 +53,9 @@ public struct Organization:
         founders: [Reference] = [],
         sameAs: [String] = [],
         hasMap: String? = nil,
+        geo: GeoCoordinates? = nil,
+        openingHours: [OpeningHoursSpecification] = [],
+        priceRange: String? = nil,
         offerCatalog: OfferCatalog? = nil
     ) {
         self.types = types
@@ -69,6 +76,9 @@ public struct Organization:
         self.founders = founders
         self.sameAs = sameAs
         self.hasMap = hasMap
+        self.geo = geo
+        self.openingHours = openingHours
+        self.priceRange = priceRange
         self.offerCatalog = offerCatalog
     }
 
@@ -90,7 +100,78 @@ public struct Organization:
             ("founder", founders.isEmpty ? nil : .array(founders.map(\.json))),
             ("sameAs", .strings(sameAs)),
             ("hasMap", hasMap.map { .string($0) }),
+            ("geo", geo?.json),
+            ("openingHoursSpecification", openingHours.isEmpty ? nil : .array(openingHours.map(\.json))),
+            ("priceRange", priceRange.map { .string($0) }),
             ("hasOfferCatalog", offerCatalog?.json),
+        ]
+    }
+}
+
+/// Where a place is: `geo` on a local business.
+public struct GeoCoordinates:
+    SchemaNode
+{
+    public var types: [String] { ["GeoCoordinates"] }
+    public var latitude: Decimal
+    public var longitude: Decimal
+
+    public init(
+        latitude: Decimal,
+        longitude: Decimal
+    ) {
+        self.latitude = latitude
+        self.longitude = longitude
+    }
+
+    public var properties: [(String, OrderedJSON?)] {
+        [
+            ("latitude", .decimal(latitude)),
+            ("longitude", .decimal(longitude)),
+        ]
+    }
+}
+
+/// The days of the week, as schema.org names them.
+public enum DayOfWeek:
+    String,
+    Sendable,
+    Hashable,
+    CaseIterable
+{
+    case monday = "Monday"
+    case tuesday = "Tuesday"
+    case wednesday = "Wednesday"
+    case thursday = "Thursday"
+    case friday = "Friday"
+    case saturday = "Saturday"
+    case sunday = "Sunday"
+}
+
+/// Hours on some days: `opens` and `closes` as `HH:MM`.
+public struct OpeningHoursSpecification:
+    SchemaNode
+{
+    public var types: [String] { ["OpeningHoursSpecification"] }
+    public var days: [DayOfWeek]
+    public var opens: String
+    public var closes: String
+
+    public init(
+        days: [DayOfWeek],
+        opens: String,
+        closes: String
+    ) {
+        self.days = days
+        self.opens = opens
+        self.closes = closes
+    }
+
+    public var properties: [(String, OrderedJSON?)] {
+        [
+            ("dayOfWeek", .array(days.map { .string($0.rawValue) })),
+            ("opens", .string(opens)),
+            ("closes", .string(closes)),
         ]
     }
 }
