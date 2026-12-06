@@ -19,6 +19,9 @@ public struct RichResult:
     public let oneOf: [[String]]
     public let recommended: [String]
     public let documentation: String
+    /// Whether a local service business can get this rich result, and why
+    /// not when it can't (the research notes have the dates and sources).
+    public let eligibility: String
 
     public init(
         type: String,
@@ -26,7 +29,8 @@ public struct RichResult:
         required: [String] = [],
         oneOf: [[String]] = [],
         recommended: [String] = [],
-        documentation: String
+        documentation: String,
+        eligibility: String = "eligible"
     ) {
         self.type = type
         self.feature = feature
@@ -34,6 +38,7 @@ public struct RichResult:
         self.oneOf = oneOf
         self.recommended = recommended
         self.documentation = documentation
+        self.eligibility = eligibility
     }
 
     /// What `node` lacks for this feature: missing required properties and
@@ -102,28 +107,40 @@ public extension RichResult {
         RichResult(
             type: "Organization",
             feature: "Organization",
-            recommended: ["name", "url", "logo", "address", "telephone", "email", "sameAs"],
-            documentation: base + "organization"
+            recommended: ["name", "url", "logo", "sameAs", "address", "telephone", "email", "description", "legalName", "foundingDate"],
+            documentation: base + "organization",
+            eligibility: "eligible on the home page (logo, knowledge panel)"
         ),
         RichResult(
             type: "LocalBusiness",
             feature: "Local business",
             required: ["name", "address"],
             recommended: ["url", "telephone", "geo", "openingHoursSpecification", "priceRange"],
-            documentation: base + "local-business"
+            documentation: base + "local-business",
+            eligibility: "eligible; use LocalBusiness itself (ProfessionalService is deprecated by schema.org)"
+        ),
+        RichResult(
+            type: "WebSite",
+            feature: "Site name",
+            required: ["name", "url"],
+            recommended: ["alternateName"],
+            documentation: base + "site-names",
+            eligibility: "eligible on each host's home page; no SearchAction (sitelinks search box removed 2024-11-29)"
         ),
         RichResult(
             type: "BreadcrumbList",
             feature: "Breadcrumb",
             required: ["itemListElement", "itemListElement.position", "itemListElement.name"],
-            documentation: base + "breadcrumb"
+            documentation: base + "breadcrumb",
+            eligibility: "eligible (shown on desktop only since 2025-01-22)"
         ),
         RichResult(
             type: "ItemList",
-            feature: "Carousel (summary page)",
+            feature: "Carousel",
             required: ["itemListElement", "itemListElement.position"],
             oneOf: [["itemListElement.url", "itemListElement.item"]],
-            documentation: base + "carousel"
+            documentation: base + "carousel",
+            eligibility: "not for service pages: carousels cover Course, Movie, Recipe, Restaurant (and in the EEA beta LocalBusiness, Product, Event with 3+ items); valid markup otherwise"
         ),
         RichResult(
             type: "AggregateRating",
@@ -131,14 +148,16 @@ public extension RichResult {
             required: ["itemReviewed", "ratingValue"],
             oneOf: [["ratingCount", "reviewCount"]],
             recommended: ["bestRating", "worstRating"],
-            documentation: base + "review-snippet"
+            documentation: base + "review-snippet",
+            eligibility: "not for a business's own reviews (self-serving) or reviews taken from another site (a Business Profile)"
         ),
         RichResult(
             type: "Review",
             feature: "Review snippet",
             required: ["author", "author.name", "itemReviewed", "reviewRating", "reviewRating.ratingValue"],
             recommended: ["datePublished", "reviewRating.bestRating"],
-            documentation: base + "review-snippet"
+            documentation: base + "review-snippet",
+            eligibility: "not for a business's own reviews or reviews taken from another site"
         ),
         RichResult(
             type: "Product",
@@ -146,13 +165,31 @@ public extension RichResult {
             required: ["name"],
             oneOf: [["review", "aggregateRating", "offers"]],
             recommended: ["image", "description", "brand"],
-            documentation: base + "product-snippet"
+            documentation: base + "product-snippet",
+            eligibility: "single-product pages only; a list of products linking to other sellers isn't eligible"
         ),
         RichResult(
             type: "Article",
             feature: "Article",
             recommended: ["headline", "image", "author", "datePublished", "dateModified"],
-            documentation: base + "article"
+            documentation: base + "article",
+            eligibility: "eligible (articles, the knowledge base; a statistics page is an Article)"
+        ),
+        RichResult(
+            type: "Event",
+            feature: "Event",
+            required: ["name", "startDate", "location", "location.name", "location.address"],
+            recommended: ["description", "endDate", "eventStatus", "image", "offers", "organizer"],
+            documentation: base + "event",
+            eligibility: "only dated public sessions, one event per page"
+        ),
+        RichResult(
+            type: "VideoObject",
+            feature: "Video",
+            required: ["name", "thumbnailUrl", "uploadDate"],
+            recommended: ["contentUrl", "embedUrl", "description", "duration"],
+            documentation: base + "video",
+            eligibility: "eligible where a video can be watched on the page"
         ),
     ]
 
