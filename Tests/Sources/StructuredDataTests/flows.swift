@@ -1,0 +1,64 @@
+import Foundation
+import StructuredData
+import TestFlows
+
+extension StructuredDataFlowSuite {
+    static let orderedJSON = TestFlow(
+        "ordered-json",
+        title: "Objects keep their order, nil members drop, `<` can't end a script",
+        tags: ["json"]
+    ) {
+        let value = OrderedJSON.members([("b", .string("</script>")), ("a", .number(1)), ("c", nil), ("d", .decimal(Decimal(string: "4.5")!))])
+        try Expect.equal(value.rendered(pretty: false), #"{"b":"\u003c/script>","a":1,"d":4.5}"#, "json.compact")
+        try Expect.equal(value.keys, ["b", "a", "d"], "json.keys")
+        return []
+    }
+
+    static let graph = TestFlow(
+        "graph",
+        title: "A graph names the organization once and refers to it by @id",
+        tags: ["graph"]
+    ) {
+        let organization = Reference("https://example.org/#organization")
+        let rendered = Graph([
+            Organization(types: ["LocalBusiness", "ProfessionalService"], id: organization.id, name: "Example", url: "https://example.org/"),
+            Person(id: "https://example.org/#person-a", name: "A", worksFor: organization),
+            Service(name: "Training", provider: organization, offers: [Offer(price: Decimal(450), priceCurrency: "EUR")]),
+        ]).rendered()
+        try Expect.true(rendered.hasPrefix(#"{"@context":"https://schema.org","@graph":[{"@type":["LocalBusiness","ProfessionalService"],"@id":"https://example.org/#organization","name":"Example","url":"https://example.org/"}"#), "graph.organization-first")
+        try Expect.true(rendered.contains(#""worksFor":{"@id":"https://example.org/#organization"}"#), "graph.reference")
+        try Expect.true(rendered.contains(#""price":450,"priceCurrency":"EUR""#), "graph.offer")
+        return []
+    }
+
+    static let lists = TestFlow(
+        "lists",
+        title: "Breadcrumbs and item lists number their items from 1",
+        tags: ["lists"]
+    ) {
+        let crumbs = BreadcrumbList(crumbs: [("Home", "https://example.org/"), ("Over ons", "https://example.org/over-ons/")]).json.rendered(pretty: false)
+        try Expect.true(crumbs.contains(#"{"@type":"ListItem","position":2,"name":"Over ons","item":"https://example.org/over-ons/"}"#), "lists.breadcrumb")
+        let list = ItemList(name: "Aanbod", urls: [("A", "https://example.org/a/"), ("B", "https://example.org/b/")]).json.rendered(pretty: false)
+        try Expect.true(list.contains(#""numberOfItems":2"#) && list.contains(#""position":1,"name":"A","url":"https://example.org/a/""#), "lists.items")
+        return []
+    }
+
+    static let richResults = TestFlow(
+        "rich-results",
+        title: "The catalog finds what a node lacks for its rich result",
+        tags: ["rich-results"]
+    ) {
+        let rating = AggregateRating(itemReviewed: Reference("#org"), ratingValue: 5, reviewCount: 39).json
+        let ratingIssues = RichResult.features(for: rating).flatMap { $0.issues(rating) }
+        try Expect.equal(ratingIssues.filter { $0.level == .required }.count, 0, "rich.rating-complete")
+        try Expect.true(ratingIssues.contains { $0.property == "bestRating" && $0.level == .recommended }, "rich.rating-recommended")
+
+        let product = Product(name: "Lijn").json
+        let productIssues = RichResult.features(for: product).flatMap { $0.issues(product) }
+        try Expect.true(productIssues.contains { $0.level == .required && $0.property.contains("offers") }, "rich.product-one-of")
+
+        let business = Organization(types: ["LocalBusiness"], name: "X", url: "https://x.example/").json
+        try Expect.true(RichResult.features(for: business).flatMap { $0.issues(business) }.contains { $0.property == "address" && $0.level == .required }, "rich.business-address")
+        return []
+    }
+}
