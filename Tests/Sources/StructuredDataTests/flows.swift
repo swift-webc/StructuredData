@@ -29,6 +29,11 @@ extension StructuredDataFlowSuite {
         try Expect.true(rendered.contains(#""worksFor":{"@id":"https://example.org/#organization"}"#), "graph.reference")
         try Expect.true(rendered.contains(#""price":450,"priceCurrency":"EUR""#), "graph.offer")
 
+        let person = Graph([
+            Person(name: "A", affiliation: [Organization(id: "https://b.example/#organization", name: "B", url: "https://b.example/")]),
+        ]).rendered()
+        try Expect.true(person.contains(#""affiliation":[{"@type":"Organization","@id":"https://b.example/#organization","name":"B","url":"https://b.example/"}]"#), "person.affiliation")
+
         let business = Organization(
             types: ["LocalBusiness"],
             name: "Example",

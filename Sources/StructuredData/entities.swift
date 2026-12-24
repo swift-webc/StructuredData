@@ -238,6 +238,9 @@ public struct Person:
     public var description: String?
     public var image: String?
     public var worksFor: Reference?
+    /// Organizations the person belongs to besides `worksFor`, each with
+    /// its own name and address.
+    public var affiliation: [Organization]
     public var sameAs: [String]
 
     public init(
@@ -247,6 +250,7 @@ public struct Person:
         description: String? = nil,
         image: String? = nil,
         worksFor: Reference? = nil,
+        affiliation: [Organization] = [],
         sameAs: [String] = []
     ) {
         self.id = id
@@ -255,6 +259,7 @@ public struct Person:
         self.description = description
         self.image = image
         self.worksFor = worksFor
+        self.affiliation = affiliation
         self.sameAs = sameAs
     }
 
@@ -265,6 +270,7 @@ public struct Person:
             ("description", description.map { .string($0) }),
             ("image", image.map { .string($0) }),
             ("worksFor", worksFor?.json),
+            ("affiliation", affiliation.isEmpty ? nil : .array(affiliation.map(\.json))),
             ("sameAs", .strings(sameAs)),
         ]
     }
