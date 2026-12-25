@@ -3,7 +3,7 @@ import StructuredData
 import TestFlows
 
 extension StructuredDataFlowSuite {
-    static let orderedJSON = TestFlow(
+    static let orderedJSON = Test(
         "ordered-json",
         title: "Objects keep their order, nil members drop, `<` can't end a script",
         tags: ["json"]
@@ -14,7 +14,7 @@ extension StructuredDataFlowSuite {
         return []
     }
 
-    static let graph = TestFlow(
+    static let graph = Test(
         "graph",
         title: "A graph names the organization once and refers to it by @id",
         tags: ["graph"]
@@ -51,7 +51,7 @@ extension StructuredDataFlowSuite {
         return []
     }
 
-    static let lists = TestFlow(
+    static let lists = Test(
         "lists",
         title: "Breadcrumbs and item lists number their items from 1",
         tags: ["lists"]
@@ -63,7 +63,7 @@ extension StructuredDataFlowSuite {
         return []
     }
 
-    static let richResults = TestFlow(
+    static let richResults = Test(
         "rich-results",
         title: "The catalog finds what a node lacks for its rich result",
         tags: ["rich-results"]
@@ -92,7 +92,7 @@ extension StructuredDataFlowSuite {
         return []
     }
 
-    static let parsing = TestFlow(
+    static let parsing = Test(
         "parse",
         title: "Rendered JSON-LD parses back to the same value, in order",
         tags: ["json"]

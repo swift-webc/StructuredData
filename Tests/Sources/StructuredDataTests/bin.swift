@@ -3,20 +3,16 @@ import TestFlows
 @main
 enum StructuredDataTestMain {
     static func main() async {
-        await TestFlowCLI.run(
-            suite: StructuredDataFlowSuite.self
-        )
+        await TestFlowCLI.run(StructuredDataFlowSuite.suite)
     }
 }
 
-enum StructuredDataFlowSuite: TestFlowRegistry {
-    static let title = "StructuredData flows"
-
-    static let flows: [TestFlow] = [
+enum StructuredDataFlowSuite {
+    static let suite = TestSuite("structured-data", title: "StructuredData flows", tests: [
         orderedJSON,
         graph,
         lists,
         richResults,
         parsing,
-    ]
+    ])
 }
