@@ -485,6 +485,49 @@ public struct BreadcrumbList:
     }
 }
 
+// MARK: - Web site
+
+/// A host's site as a whole, on its home page: Google reads the site name in
+/// results from it. A subdomain is a site of its own.
+public struct WebSite:
+    SchemaNode
+{
+    public var types: [String] { ["WebSite"] }
+    public var id: String?
+    public var name: String
+    /// The home page.
+    public var url: String
+    public var alternateName: String?
+    public var inLanguage: String?
+    public var publisher: Reference?
+
+    public init(
+        id: String? = nil,
+        name: String,
+        url: String,
+        alternateName: String? = nil,
+        inLanguage: String? = nil,
+        publisher: Reference? = nil
+    ) {
+        self.id = id
+        self.name = name
+        self.url = url
+        self.alternateName = alternateName
+        self.inLanguage = inLanguage
+        self.publisher = publisher
+    }
+
+    public var properties: [(String, OrderedJSON?)] {
+        [
+            ("name", .string(name)),
+            ("url", .string(url)),
+            ("alternateName", alternateName.map { .string($0) }),
+            ("inLanguage", inLanguage.map { .string($0) }),
+            ("publisher", publisher?.json),
+        ]
+    }
+}
+
 // MARK: - Ratings and reviews
 
 public struct Rating:
