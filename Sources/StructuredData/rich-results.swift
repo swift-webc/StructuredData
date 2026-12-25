@@ -63,6 +63,9 @@ public struct RichResult:
         for path in recommended where !Self.has(node, path) {
             out.append(.init(level: .recommended, property: path, feature: feature))
         }
+        if type == "LocalBusiness" {
+            out += Self.localBusinessForms(node).map { .init(level: .recommended, property: $0, feature: feature) }
+        }
         return out
     }
 
@@ -78,6 +81,25 @@ public struct RichResult:
         public let level: Level
         public let property: String
         public let feature: String
+    }
+
+    /// The forms Google asks of a local business's values, as what is
+    /// missing: coordinates to 5 decimals, a price range under 100
+    /// characters. Numbers render in their shortest form, so 4 decimals may
+    /// be 5 with a zero at the end and pass.
+    static func localBusinessForms(
+        _ node: OrderedJSON
+    ) -> [String] {
+        var out: [String] = []
+        for key in ["latitude", "longitude"] {
+            guard let text = node["geo"]?[key]?.scalarText else { continue }
+            let decimals = text.split(separator: ".", omittingEmptySubsequences: false).dropFirst().first?.count ?? 0
+            if decimals < 4 { out.append("geo.\(key) to 5 decimals (\(text))") }
+        }
+        if let range = node["priceRange"]?.scalarText, range.count >= 100 {
+            out.append("priceRange under 100 characters (\(range.count))")
+        }
+        return out
     }
 
     /// Whether the dotted `path` resolves in `node` (through arrays: any

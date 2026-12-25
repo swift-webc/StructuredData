@@ -79,6 +79,16 @@ extension StructuredDataFlowSuite {
 
         let business = Organization(types: ["LocalBusiness"], name: "X", url: "https://x.example/").json
         try Expect.true(RichResult.features(for: business).flatMap { $0.issues(business) }.contains { $0.property == "address" && $0.level == .required }, "rich.business-address")
+
+        func forms(_ latitude: Double, _ range: String) -> [String] {
+            var place = Organization(types: ["LocalBusiness"], name: "X", url: "https://x.example/")
+            place.geo = GeoCoordinates(latitude: latitude, longitude: 4.786974)
+            place.priceRange = range
+            return RichResult.features(for: place.json).flatMap { $0.issues(place.json) }.map(\.property)
+                .filter { $0.hasPrefix("geo.") || $0.hasPrefix("priceRange") }
+        }
+        try Expect.equal(forms(52.648054, "€€"), [], "rich.business-forms")
+        try Expect.equal(forms(52.64, String(repeating: "€", count: 100)).count, 2, "rich.business-forms-wrong")
         return []
     }
 
